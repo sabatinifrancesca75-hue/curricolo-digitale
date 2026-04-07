@@ -1,0 +1,419 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2868
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;}
+{\colortbl;\red255\green255\blue255;}
+{\*\expandedcolortbl;;}
+\paperw11900\paperh16840\margl1440\margr1440\vieww11520\viewh8400\viewkind0
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+
+\f0\fs24 \cf0 <!DOCTYPE html>\
+<html lang="it">\
+<head>\
+    <meta charset="UTF-8">\
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">\
+    <title>Curricolo Cittadinanza Digitale - Liceo Scientifico</title>\
+    <!-- Tailwind CSS -->\
+    <script src="https://cdn.tailwindcss.com"></script>\
+    <!-- React & ReactDOM -->\
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>\
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>\
+    <!-- Babel for JSX -->\
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>\
+    <!-- Lucide Icons -->\
+    <script src="https://unpkg.com/lucide@latest"></script>\
+    <style>\
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap');\
+        body \{ \
+            font-family: 'Inter', sans-serif; \
+            background-color: #f1f5f9;\
+            color: #1e293b;\
+        \}\
+        .custom-scrollbar::-webkit-scrollbar \{ width: 6px; \}\
+        .custom-scrollbar::-webkit-scrollbar-track \{ background: transparent; \}\
+        .custom-scrollbar::-webkit-scrollbar-thumb \{ background: #cbd5e1; border-radius: 10px; \}\
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover \{ background: #94a3b8; \}\
+        \
+        @keyframes pulse-orange \{\
+            0% \{ transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 124, 0, 0.4); \}\
+            70% \{ transform: scale(1.05); box-shadow: 0 0 0 10px rgba(245, 124, 0, 0); \}\
+            100% \{ transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 124, 0, 0); \}\
+        \}\
+        .pulse-btn \{ animation: pulse-orange 2s infinite; \}\
+        \
+        @media print \{\
+            .no-print \{ display: none !important; \}\
+            .print-area \{ display: block !important; width: 100%; height: auto; \}\
+        \}\
+    </style>\
+</head>\
+<body>\
+    <div id="root"></div>\
+\
+    <script type="text/babel">\
+        const \{ useState, useEffect, useMemo \} = React;\
+\
+        const App = () => \{\
+            const [currentPage, setCurrentPage] = useState(0);\
+            const [aiLoading, setAiLoading] = useState(false);\
+            const [isModalOpen, setIsModalOpen] = useState(false);\
+            const [modalContent, setModalContent] = useState(\{ title: '', body: '' \});\
+            \
+            // Lab State\
+            const [selectedOutcomes, setSelectedOutcomes] = useState([]);\
+            const [selectedLevel, setSelectedLevel] = useState('');\
+            const [selectedDiscipline, setSelectedDiscipline] = useState('');\
+\
+            const totalPages = 16;\
+            const apiKey = ""; // Inserire qui la propria API Key per abilitare le funzioni IA\
+\
+            useEffect(() => \{\
+                if (window.lucide) \{\
+                    window.lucide.createIcons();\
+                \}\
+            \}, [currentPage, isModalOpen, aiLoading]);\
+\
+            const nextPage = () => setCurrentPage((prev) => Math.min(prev + 1, totalPages - 1));\
+            const prevPage = () => setCurrentPage((prev) => Math.max(prev - 1, 0));\
+            const goToPage = (pageIndex) => setCurrentPage(pageIndex);\
+\
+            // --- DATI INTEGRALI ---\
+            const learningOutcomes = [\
+                \{ area: "Area 1: Informazioni e dati", id: "1.1", text: "Articolare i bisogni informativi, cercare dati e informazioni, accedere e navigare tra essi.", icon: "search" \},\
+                \{ area: "Area 1: Informazioni e dati", id: "1.2", text: "Analizzare, confrontare e valutare criticamente l'attendibilit\'e0 delle fonti (disinformazione).", icon: "check-circle" \},\
+                \{ area: "Area 2: Comunicazione", id: "2.1", text: "Interagire attraverso diverse tecnologie e comprendere le modalit\'e0 di comunicazione appropriate.", icon: "message-square" \},\
+                \{ area: "Area 2: Comunicazione", id: "2.3", text: "Esercitare la cittadinanza attraverso l'uso di servizi digitali pubblici (e-government).", icon: "globe" \},\
+                \{ area: "Area 3: Contenuti", id: "3.1", text: "Creare e modificare contenuti in diversi formati, esprimendosi attraverso mezzi digitali.", icon: "pen-tool" \},\
+                \{ area: "Area 4: Sicurezza, benessere e sostenibilit\'e0", id: "4.1", text: "Proteggere i dispositivi e i contenuti, comprendere rischi e minacce (cybersecurity).", icon: "lock" \},\
+                \{ area: "Area 4: Sicurezza, benessere e sostenibilit\'e0", id: "4.2", text: "Proteggere i dati personali e la privacy, comprendere l'uso dei dati nei servizi digitali.", icon: "shield" \},\
+                \{ area: "Area 4: Sicurezza, benessere e sostenibilit\'e0", id: "4.3", text: "Evitare rischi per la salute e minacce al benessere fisico e psicologico (cyberbullismo).", icon: "activity" \},\
+                \{ area: "Area 4: Sicurezza, benessere e sostenibilit\'e0", id: "4.4", text: "Comprendere l'impatto ambientale delle tecnologie digitali e del loro utilizzo.", icon: "leaf" \},\
+                \{ area: "Area 5: Individuazione e risoluzione dei problemi", id: "5.1", text: "Individuare problemi tecnici durante l'uso di dispositivi e risolverli autonomamente.", icon: "wrench" \},\
+                \{ area: "Area 5: Individuazione e risoluzione dei problemi", id: "5.2", text: "Individuare bisogni e selezionare risposte tecnologiche per risolvere compiti specifici.", icon: "target" \},\
+                \{ area: "Area 5: Individuazione e risoluzione dei problemi", id: "5.3", text: "Usare strumenti digitali per creare processi innovativi e risolvere problemi complessi.", icon: "zap" \},\
+                \{ area: "Area 5: Individuazione e risoluzione dei problemi", id: "5.4", text: "Individuare i propri deficit di competenza e aggiornarsi in modo continuo e autonomo.", icon: "trending-up" \}\
+            ];\
+\
+            const rubricheData = \{\
+                C10: [\
+                    \{ id: "10.1", titolo: "Validazione epistemologica", livelli: ["Ricerca poco mirata; non distingue fonti affidabili.", "Riconosce fonti attendibili con supporto docente.", "Confronta fonti diverse e distingue fatti da opinioni.", "Valida dataset complessi applicando il metodo scientifico e riconoscendo bias."] \},\
+                    \{ id: "10.2", titolo: "Dati e algoritmi", livelli: ["Legge grafici con difficolt\'e0; visione frammentata.", "Interpreta grafici e dataset semplici forniti dal docente.", "Analizza dataset distinguendo tra dato e interpretazione.", "Analizza dataset complessi e riconosce limiti e bias algoritmici."] \},\
+                    \{ id: "10.3", titolo: "Produzione responsabile", livelli: ["Produce contenuti semplici senza citare sempre le fonti.", "Produce contenuti citando le fonti principali e il copyright.", "Integra fonti diverse citandole correttamente e rielaborando.", "Produce contenuti originali dichiarando l'uso di IA e rispettando l'etica."] \}\
+                ],\
+                C11: [\
+                    \{ id: "11.1", titolo: "Adeguatezza comunicativa", livelli: ["Comunica senza considerare pienamente il contesto.", "Utilizza un linguaggio adeguato e rispetta la netiquette.", "Adatta con consapevolezza il registro comunicativo.", "Gestisce la comunicazione pubblica e l'identit\'e0 con rigore etico."] \},\
+                    \{ id: "11.2", titolo: "Argomentazione razionale", livelli: ["Espone opinioni senza fonti verificabili.", "Espone idee utilizzando fonti suggerite.", "Costruisce argomentazioni coerenti usando fonti affidabili.", "Modera discussioni riconoscendo disinformazione e polarizzazione."] \}\
+                ],\
+                C12: [\
+                    \{ id: "12.1", titolo: "Identit\'e0 e dati", livelli: ["Scarsa consapevolezza della gestione dati personali.", "Comprende il concetto di privacy e usa impostazioni base.", "Gestisce con consapevolezza i dati e riflette sull'impronta.", "Analizza criticamente profilazione e uso dei dati su larga scala."] \},\
+                    \{ id: "12.2", titolo: "Sicurezza e rischio", livelli: ["Non riconosce minacce digitali comuni.", "Riconosce minacce e applica misure semplici suggerite.", "Applica comportamenti sicuri in dispositivi differenti.", "Analizza situazioni di rischio e adotta strategie efficaci."] \},\
+                    \{ id: "12.3", titolo: "Benessere e sostenibilit\'e0", livelli: ["Non riconosce gli effetti dell'uso eccessivo.", "Riconosce comportamenti dannosi per salute e relazioni.", "Applica strategie personali di uso equilibrato.", "Analizza l'impatto ambientale e promuove pratiche sostenibili."] \}\
+                ]\
+            \};\
+\
+            const handleGenerateActivity = async () => \{\
+                if (selectedOutcomes.length === 0 || !selectedLevel || !selectedDiscipline) return;\
+                setAiLoading(true);\
+                const outcomesText = selectedOutcomes.map(o => `[$\{o.id\}] $\{o.text\}`).join(", ");\
+                const prompt = `Progetta un'attivit\'e0 didattica di 2 ore per il Liceo Scientifico (Target: $\{selectedLevel\}, Disciplina: $\{selectedDiscipline\}) focalizzata su: $\{outcomesText\}. Includi fasi, strumenti e valutazione. Rispondi in Markdown italiano.`;\
+                \
+                try \{\
+                    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=$\{apiKey\}`;\
+                    const response = await fetch(url, \{ \
+                        method: 'POST', \
+                        headers: \{ 'Content-Type': 'application/json' \}, \
+                        body: JSON.stringify(\{ contents: [\{ parts: [\{ text: prompt \}] \}] \}) \
+                    \});\
+                    const result = await response.json();\
+                    const output = result.candidates?.[0]?.content?.parts?.[0]?.text || "Errore nella risposta.";\
+                    setModalContent(\{ title: `Attivit\'e0: $\{selectedDiscipline\}`, body: output \});\
+                    setIsModalOpen(true);\
+                \} catch (e) \{\
+                    setModalContent(\{ title: "Errore", body: "Assicurati di aver inserito una API Key valida nel codice HTML per attivare l'assistente IA." \});\
+                    setIsModalOpen(true);\
+                \} finally \{\
+                    setAiLoading(false);\
+                \}\
+            \};\
+\
+            const toggleOutcome = (outcome) => \{\
+                if (selectedOutcomes.find(o => o.id === outcome.id)) \{\
+                    setSelectedOutcomes(selectedOutcomes.filter(o => o.id !== outcome.id));\
+                \} else \{\
+                    if (selectedOutcomes.length < 2) setSelectedOutcomes([...selectedOutcomes, outcome]);\
+                \}\
+            \};\
+\
+            const SectionHeader = (\{ num, title \}) => (\
+                <div className="mb-6">\
+                    <div className="flex items-center gap-2 mb-1">\
+                        <div className="h-[2px] w-8 bg-blue-600"></div>\
+                        <span className="text-[10px] font-bold text-blue-600 uppercase tracking-widest">Sezione \{num\}</span>\
+                    </div>\
+                    <h2 className="text-3xl font-black text-slate-900 uppercase tracking-tight">\{title\}</h2>\
+                </div>\
+            );\
+\
+            const renderRubrica = (title, data) => (\
+                <div className="flex-1 flex flex-col overflow-hidden">\
+                    <h3 className="text-lg font-bold text-slate-700 mb-4 uppercase">\{title\}</h3>\
+                    <div className="flex-1 overflow-auto rounded-3xl border border-slate-200 bg-white shadow-sm custom-scrollbar">\
+                        <table className="w-full text-xs border-collapse">\
+                            <thead className="sticky top-0 bg-slate-900 text-white z-10">\
+                                <tr>\
+                                    <th className="p-4 text-left w-1/4">Traguardo</th>\
+                                    <th className="p-4 border-l border-white/10">Iniziale</th>\
+                                    <th className="p-4 border-l border-white/10">Base</th>\
+                                    <th className="p-4 border-l border-white/10">Intermedio</th>\
+                                    <th className="p-4 border-l border-white/10">Avanzato</th>\
+                                </tr>\
+                            </thead>\
+                            <tbody className="divide-y divide-slate-100 text-slate-600">\
+                                \{data.map((t, i) => (\
+                                    <tr key=\{i\} className="hover:bg-slate-50 transition-colors">\
+                                        <td className="p-4 font-bold bg-slate-50 text-slate-900">\{t.id\} <br/> <span className="font-medium text-[10px]">\{t.titolo\}</span></td>\
+                                        \{t.livelli.map((l, j) => (\
+                                            <td key=\{j\} className="p-4 border-l border-slate-100 leading-relaxed">\{l\}</td>\
+                                        ))\}\
+                                    </tr>\
+                                ))\}\
+                            </tbody>\
+                        </table>\
+                    </div>\
+                </div>\
+            );\
+\
+            return (\
+                <div className="min-h-screen flex items-center justify-center p-4">\
+                    \{/* Modal per i risultati IA */\}\
+                    \{isModalOpen && (\
+                        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/80 p-6 backdrop-blur-sm">\
+                            <div className="bg-white w-full max-w-3xl rounded-[3rem] shadow-2xl flex flex-col max-h-[90%] border-8 border-white overflow-hidden">\
+                                <div className="bg-slate-900 p-6 text-white flex justify-between items-center shrink-0">\
+                                    <h3 className="font-black text-lg uppercase flex items-center gap-2"><i data-lucide="sparkles" className="text-orange-500"></i> \{modalContent.title\}</h3>\
+                                    <button onClick=\{() => setIsModalOpen(false)\} className="hover:rotate-90 transition-transform"><i data-lucide="x-circle"></i></button>\
+                                </div>\
+                                <div className="flex-1 overflow-y-auto p-10 text-sm leading-relaxed text-slate-700 whitespace-pre-wrap">\
+                                    \{modalContent.body\}\
+                                </div>\
+                                <div className="p-6 border-t border-slate-100 flex justify-end shrink-0">\
+                                    <button onClick=\{() => setIsModalOpen(false)\} className="bg-slate-900 text-white px-8 py-3 rounded-2xl font-black uppercase text-xs hover:bg-blue-600 transition-colors">Chiudi</button>\
+                                </div>\
+                            </div>\
+                        </div>\
+                    )\}\
+\
+                    \{/* Overlay caricamento */\}\
+                    \{aiLoading && (\
+                        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-white/90 backdrop-blur-md">\
+                            <div className="flex flex-col items-center gap-6">\
+                                <div className="w-16 h-16 border-4 border-blue-600 border-t-orange-500 rounded-full animate-spin"></div>\
+                                <p className="font-black text-slate-900 uppercase text-xs tracking-widest animate-pulse">L'Assistente IA sta progettando...</p>\
+                            </div>\
+                        </div>\
+                    )\}\
+\
+                    \{/* Container Principale E-book */\}\
+                    <div className="w-full max-w-6xl bg-white rounded-[4rem] shadow-2xl overflow-hidden flex flex-col md:flex-row h-[850px] border-8 border-white relative">\
+                        \
+                        \{/* Sidebar di Navigazione */\}\
+                        <div className="no-print hidden md:flex w-24 bg-slate-900 flex-col items-center py-12 justify-between shrink-0">\
+                            <div className="text-white/20"><i data-lucide="laptop" size="32"></i></div>\
+                            <div className="flex flex-col gap-8 items-center">\
+                                <button className="text-white text-[10px] font-black uppercase tracking-[0.3em] rotate-[-90deg] whitespace-nowrap mb-12 opacity-60 hover:opacity-100 transition-all" onClick=\{() => goToPage(1)\}>Indice</button>\
+                                <div className="w-1 bg-white/10 h-40 rounded-full relative">\
+                                    <div className="absolute top-0 left-0 w-full bg-orange-500 rounded-full shadow-[0_0_15px_rgba(249,115,22,0.5)] transition-all duration-500" style=\{\{ height: `$\{((currentPage + 1) / totalPages) * 100\}%` \}\} />\
+                                </div>\
+                            </div>\
+                            <div className="flex flex-col gap-4">\
+                                <button className="text-orange-500 hover:scale-125 transition-transform" onClick=\{() => goToPage(11)\}><i data-lucide="zap" size="32"></i></button>\
+                                <button className="text-blue-400 hover:scale-125 transition-transform" onClick=\{() => window.print()\}><i data-lucide="printer" size="24"></i></button>\
+                            </div>\
+                        </div>\
+\
+                        \{/* Area Contenuto */\}\
+                        <div className="flex-1 flex flex-col bg-slate-50 overflow-hidden">\
+                            \{/* Barra Progresso Superiore */\}\
+                            <div className="no-print h-1.5 bg-slate-200 w-full shrink-0">\
+                                <div className="h-full bg-blue-600 transition-all duration-500" style=\{\{ width: `$\{((currentPage + 1) / totalPages) * 100\}%` \}\} />\
+                            </div>\
+                            \
+                            <div id="ebook-content-area" className="flex-1 overflow-y-auto p-8 md:p-16 custom-scrollbar flex flex-col">\
+                                \
+                                \{currentPage === 0 && (\
+                                    <div className="flex-1 flex flex-col justify-center items-center text-center p-6">\
+                                        <div className="mb-8 p-4 bg-blue-50 text-blue-600 rounded-3xl"><i data-lucide="globe" size="48"></i></div>\
+                                        <span className="text-sm font-black text-blue-600 uppercase tracking-[0.5em] mb-4">Liceo Scientifico d'Istituto</span>\
+                                        <h1 className="text-7xl font-black text-slate-900 leading-[0.85] mb-8 uppercase tracking-tighter">\
+                                            Curricolo di <br/>\
+                                            <span className="text-blue-600">Cittadinanza <br/> Digitale</span>\
+                                        </h1>\
+                                        <div className="w-32 h-2.5 bg-orange-500 rounded-full mb-12" />\
+                                        <p className="text-xl text-slate-400 font-medium max-w-lg mb-12 leading-tight">Documento Integrale delle Competenze Digitali per il PTOF 2026</p>\
+                                        <button onClick=\{nextPage\} className="no-print bg-slate-900 text-white px-16 py-6 rounded-3xl font-black uppercase tracking-widest shadow-2xl hover:bg-blue-600 transition-all transform hover:-translate-y-1">Sfoglia \uc0\u10024 </button>\
+                                    </div>\
+                                )\}\
+\
+                                \{currentPage === 1 && (\
+                                    <div className="h-full flex flex-col">\
+                                        <SectionHeader num="0" title="Indice del Curricolo" />\
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">\
+                                            \{[\
+                                                \{ t: "Premessa Metodologica", p: 2 \},\
+                                                \{ t: "Principi e Progressioni", p: 3 \},\
+                                                \{ t: "Metodologie e Strumenti", p: 4 \},\
+                                                \{ t: "Framework DigComp 3.0", p: 5 \},\
+                                                \{ t: "Mappa delle Aree (Ruota)", p: 6 \},\
+                                                \{ t: "Focus IA Trasversale", p: 7 \},\
+                                                \{ t: "Rubrica Competenze 10", p: 8 \},\
+                                                \{ t: "Rubrica Competenze 11", p: 9 \},\
+                                                \{ t: "Rubrica Competenze 12", p: 10 \},\
+                                                \{ t: "Learning Outcomes Lab \uc0\u10024 ", p: 11 \},\
+                                                \{ t: "Modalit\'e0 di Valutazione", p: 12 \},\
+                                                \{ t: "Monitoraggio PTOF", p: 13 \},\
+                                                \{ t: "Esportazione Documenti", p: 14 \}\
+                                            ].map((item, i) => (\
+                                                <button key=\{i\} onClick=\{() => goToPage(item.p)\} className="text-left p-6 bg-white rounded-[2rem] border border-slate-100 hover:border-blue-500 hover:shadow-xl transition-all group flex justify-between items-center">\
+                                                    <span className="font-bold text-slate-700 group-hover:text-blue-600 text-sm">\{(i + 1).toString().padStart(2, '0')\}. \{item.t\}</span>\
+                                                    <i data-lucide="chevron-right" className="text-slate-200 group-hover:text-blue-500 transition-colors"></i>\
+                                                </button>\
+                                            ))\}\
+                                        </div>\
+                                    </div>\
+                                )\}\
+\
+                                \{currentPage === 2 && (\
+                                    <div className="prose prose-slate max-w-none">\
+                                        <SectionHeader num="1.1 - 1.2" title="Premessa Metodologica" />\
+                                        <div className="space-y-8 text-slate-600">\
+                                            <div className="p-8 bg-white rounded-[3rem] shadow-sm border border-slate-100">\
+                                                <h4 className="font-black text-slate-900 uppercase text-xs mb-4 flex items-center gap-2"><i data-lucide="target" size="16"></i> Finalit\'e0 del Curricolo</h4>\
+                                                <p className="text-sm leading-relaxed">Promuovere lo sviluppo della cittadinanza digitale come competenza chiave europea, integrando abilit\'e0 tecnologiche, pensiero critico e responsabilit\'e0 etico-civile. Sostenere l'uso consapevole, sicuro e creativo delle tecnologie nei contesti di studio e vita.</p>\
+                                            </div>\
+                                            <div className="p-8 bg-white rounded-[3rem] shadow-sm border border-slate-100">\
+                                                <h4 className="font-black text-slate-900 uppercase text-xs mb-4 flex items-center gap-2"><i data-lucide="book-open" size="16"></i> Principi Pedagogici</h4>\
+                                                <ul className="text-sm space-y-4 list-none p-0">\
+                                                    <li className="flex gap-3"><i data-lucide="check" className="text-blue-500 shrink-0"></i> <strong>Metodo Scientifico:</strong> Centralit\'e0 dell'osservazione, analisi e verifica.</li>\
+                                                    <li className="flex gap-3"><i data-lucide="check" className="text-blue-500 shrink-0"></i> <strong>Apprendimento Situato:</strong> Compiti autentici e problem solving reale.</li>\
+                                                    <li className="flex gap-3"><i data-lucide="check" className="text-blue-500 shrink-0"></i> <strong>Inclusione:</strong> Personalizzazione dei percorsi didattici.</li>\
+                                                </ul>\
+                                            </div>\
+                                        </div>\
+                                    </div>\
+                                )\}\
+\
+                                \{currentPage === 8 && renderRubrica("Area 1 - Informazioni e Dati (C10)", rubricheData.C10)\}\
+                                \{currentPage === 9 && renderRubrica("Area 2 - Comunicazione e Collaborazione (C11)", rubricheData.C11)\}\
+                                \{currentPage === 10 && renderRubrica("Area 4 - Sicurezza, Benessere e Sostenibilit\'e0 (C12)", rubricheData.C12)\}\
+\
+                                \{currentPage === 11 && (\
+                                    <div className="h-full flex flex-col bg-white rounded-[3rem] shadow-sm border border-slate-100 p-8 md:p-12 overflow-hidden">\
+                                        <div className="shrink-0">\
+                                            <SectionHeader num="7.0" title="Learning Outcomes Lab \uc0\u10024 " />\
+                                            \
+                                            \{/* Configurazione Campi */\}\
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">\
+                                                <div className="space-y-3">\
+                                                    <label className="text-[10px] font-black uppercase text-slate-400 tracking-widest flex items-center gap-2">\
+                                                        <i data-lucide="graduation-cap" className="text-blue-500"></i> Grado Scolastico\
+                                                    </label>\
+                                                    <div className="flex gap-3">\
+                                                        \{['Biennio', 'Triennio'].map(level => (\
+                                                            <button key=\{level\} onClick=\{() => setSelectedLevel(level)\} className=\{`flex-1 py-4 rounded-2xl font-black text-xs uppercase border-2 transition-all $\{selectedLevel === level ? 'bg-slate-900 text-white border-slate-900 shadow-lg' : 'bg-slate-50 text-slate-400 border-transparent hover:border-slate-200'\}`\}>\
+                                                                \{level\}\
+                                                            </button>\
+                                                        ))\}\
+                                                    </div>\
+                                                </div>\
+                                                <div className="space-y-3">\
+                                                    <label className="text-[10px] font-black uppercase text-slate-400 tracking-widest flex items-center gap-2">\
+                                                        <i data-lucide="book-open" className="text-orange-500"></i> Disciplina di Riferimento\
+                                                    </label>\
+                                                    <input type="text" placeholder="Es. Fisica, Matematica, Scienze..." value=\{selectedDiscipline\} onChange=\{(e) => setSelectedDiscipline(e.target.value)\} className="w-full py-4 px-6 rounded-2xl bg-slate-50 border-2 border-transparent focus:border-blue-500 focus:bg-white outline-none font-bold text-xs transition-all shadow-inner" />\
+                                                </div>\
+                                            </div>\
+                                        </div>\
+\
+                                        \{/* Lista Outcomes con Scroll Indipendente */\}\
+                                        <div className="flex-1 overflow-y-auto pr-2 space-y-3 custom-scrollbar mb-8">\
+                                            <h4 className="text-[10px] font-black text-slate-300 uppercase tracking-widest mb-2">Seleziona 1 o 2 obiettivi (Scorri per Area 4 e 5)</h4>\
+                                            \{learningOutcomes.map((o) => (\
+                                                <div key=\{o.id\} onClick=\{() => toggleOutcome(o)\} className=\{`p-5 rounded-3xl border-2 transition-all cursor-pointer flex gap-5 items-center $\{selectedOutcomes.find(so => so.id === o.id) ? 'border-orange-500 bg-orange-50 translate-x-2 shadow-md' : 'border-slate-50 bg-slate-50 hover:border-slate-200'\}`\}>\
+                                                    <div className=\{`w-12 h-12 rounded-full flex items-center justify-center shrink-0 font-black text-xs transition-all $\{selectedOutcomes.find(so => so.id === o.id) ? 'bg-orange-500 text-white shadow-lg' : 'bg-white text-slate-900'\}`\}>\
+                                                        \{o.id\}\
+                                                    </div>\
+                                                    <div className="text-[11px] leading-relaxed font-semibold text-slate-600">\
+                                                        <span className="font-black text-slate-900 uppercase text-[9px] tracking-tighter block mb-1">\{o.area\}</span>\
+                                                        \{o.text\}\
+                                                    </div>\
+                                                </div>\
+                                            ))\}\
+                                        </div>\
+\
+                                        \{/* Barra di Controllo Inferiore */\}\
+                                        <div className="shrink-0 p-6 bg-slate-900 rounded-[2.5rem] flex items-center justify-between text-white shadow-2xl">\
+                                            <div className="flex flex-col">\
+                                                <span className="text-[9px] font-black uppercase opacity-40 block tracking-widest mb-1">Stato Progettazione:</span>\
+                                                <div className="flex items-center gap-3">\
+                                                    <div className=\{`w-2.5 h-2.5 rounded-full $\{selectedLevel ? 'bg-green-400' : 'bg-red-400'\}`\} />\
+                                                    <div className=\{`w-2.5 h-2.5 rounded-full $\{selectedDiscipline ? 'bg-green-400' : 'bg-red-400'\}`\} />\
+                                                    <div className=\{`w-2.5 h-2.5 rounded-full $\{selectedOutcomes.length > 0 ? 'bg-green-400' : 'bg-red-400'\}`\} />\
+                                                    <span className="text-xs font-bold text-white/80 ml-2">\
+                                                        \{selectedOutcomes.length\}/2 Outcomes\
+                                                    </span>\
+                                                </div>\
+                                            </div>\
+                                            <button \
+                                                disabled=\{selectedOutcomes.length === 0 || !selectedLevel || !selectedDiscipline\}\
+                                                onClick=\{handleGenerateActivity\}\
+                                                className=\{`px-10 py-4 rounded-2xl font-black uppercase text-xs flex items-center gap-3 transition-all $\{selectedOutcomes.length === 0 || !selectedLevel || !selectedDiscipline ? 'bg-white/10 text-white/20 cursor-not-allowed' : 'bg-orange-500 text-white shadow-lg pulse-btn hover:bg-orange-600 active:scale-95'\}`\}\
+                                            >\
+                                                Progetta \uc0\u10024  <i data-lucide="wand-2" size="16"></i>\
+                                            </button>\
+                                        </div>\
+                                    </div>\
+                                )\}\
+\
+                                \{currentPage === 14 && (\
+                                    <div className="h-full flex flex-col justify-center items-center text-center">\
+                                        <div className="p-6 bg-blue-50 text-blue-600 rounded-full mb-8"><i data-lucide="download-cloud" size="48"></i></div>\
+                                        <SectionHeader num="10.0" title="Esportazione Documenti" />\
+                                        <p className="text-slate-400 mb-12 max-w-sm">Scarica la versione ufficiale del curricolo in diversi formati per l'inserimento nel PTOF.</p>\
+                                        <div className="flex gap-6">\
+                                            <button onClick=\{() => window.print()\} className="px-8 py-4 bg-white border-2 border-slate-900 text-slate-900 rounded-2xl font-black uppercase text-xs flex items-center gap-3 hover:bg-slate-900 hover:text-white transition-all">\
+                                                Genera PDF <i data-lucide="file-text"></i>\
+                                            </button>\
+                                            <button className="px-8 py-4 bg-orange-500 text-white rounded-2xl font-black uppercase text-xs flex items-center gap-3 shadow-lg hover:bg-orange-600 transition-all">\
+                                                Copia per Word <i data-lucide="copy"></i>\
+                                            </button>\
+                                        </div>\
+                                    </div>\
+                                )\}\
+\
+                                \{/* Pagine in caricamento */\}\
+                                \{(currentPage !== 0 && currentPage !== 1 && currentPage !== 2 && currentPage !== 8 && currentPage !== 9 && currentPage !== 10 && currentPage !== 11 && currentPage !== 14) && (\
+                                    <div className="flex-1 flex flex-col justify-center items-center text-slate-300">\
+                                        <i data-lucide="loader-2" className="animate-spin mb-4" size="48"></i>\
+                                        <p className="font-black uppercase text-[10px] tracking-widest">Caricamento contenuti integrali...</p>\
+                                    </div>\
+                                )\}\
+                            </div>\
+\
+                            \{/* Navigazione Footer */\}\
+                            <div className="no-print h-24 border-t border-slate-100 flex items-center justify-between px-12 bg-white shrink-0">\
+                                <button onClick=\{prevPage\} disabled=\{currentPage === 0\} className="flex items-center gap-3 text-xs font-black uppercase text-slate-900 hover:text-blue-600 transition-all disabled:opacity-10"><i data-lucide="chevron-left" strokeWidth="3"></i> Indietro</button>\
+                                <div className="flex flex-col items-center">\
+                                    <span className="text-[9px] font-black text-slate-300 uppercase tracking-[0.2em] mb-1">Pagina</span>\
+                                    <span className="text-sm font-black text-slate-900">\{currentPage + 1\} / \{totalPages\}</span>\
+                                </div>\
+                                <button onClick=\{nextPage\} disabled=\{currentPage === totalPages - 1\} className="flex items-center gap-3 text-xs font-black uppercase text-slate-900 hover:text-blue-600 transition-all disabled:opacity-10">Avanti <i data-lucide="chevron-right" strokeWidth="3"></i></button>\
+                            </div>\
+                        </div>\
+                    </div>\
+                </div>\
+            );\
+        \};\
+\
+        const root = ReactDOM.createRoot(document.getElementById('root'));\
+        root.render(<App />);\
+    </script>\
+</body>\
+</html>}
